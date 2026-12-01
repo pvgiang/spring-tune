@@ -44,7 +44,7 @@ jobs:
           java -jar springtune-benchmarks/target/benchmarks.jar $JMH_ARGS -foe true -rf json -rff jmh-result.json | tee jmh.txt
           { echo "## Results"; echo '```'; sed -n '/^Benchmark /,$p' jmh.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: jmh-results

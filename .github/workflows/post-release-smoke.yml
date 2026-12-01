@@ -39,7 +39,7 @@ jobs:
           VERSION: ${{ inputs.version }}
           WAIT_MINUTES: "30"
         run: SMOKE_WORK="$RUNNER_TEMP/smoke-maven" scripts/smoke/maven-smoke.sh "${VERSION#v}"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: maven-smoke-reports
@@ -76,7 +76,7 @@ jobs:
           PLUGIN_REPO: ${{ matrix.plugin-repo }}
           WAIT_MINUTES: "30"
         run: SMOKE_WORK="$RUNNER_TEMP/smoke-gradle" scripts/smoke/gradle-smoke.sh "${VERSION#v}" "$PLUGIN_REPO"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: gradle-smoke-${{ matrix.gradle }}-${{ matrix.plugin-repo }}
@@ -151,7 +151,7 @@ jobs:
             ST-TOMCAT-001=src/main/resources/application.yml:15 \
             ST-HTTP-001=src/main/java/com/example/orders/InventoryClient.java:10 \
             ST-TX-001=src/main/resources/application.yml:1
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         if: always() && env.RUN_TAG == 'true'
         with:
           name: action-tag-reports

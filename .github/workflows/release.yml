@@ -70,7 +70,7 @@ jobs:
         run: mvn -B -ntp -Prelease deploy -DskipTests -Dinvoker.skip -DaltDeploymentRepository=staging::file:${{ github.workspace }}/target/staging-repo
 
       - name: Keep the staging repository for the Maven Central job
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: staging-repo
           path: target/staging-repo
@@ -139,7 +139,7 @@ jobs:
           mvn -B -ntp org.codehaus.mojo:versions-maven-plugin:2.21.0:set \
             -DnewVersion="$VERSION" -DgenerateBackupPoms=false -DprocessAllModules=true
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v8.0.2
         with:
           name: staging-repo
           path: target/staging-repo
@@ -159,7 +159,7 @@ jobs:
 
       - name: JReleaser logs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: jreleaser-logs
           path: target/jreleaser/
