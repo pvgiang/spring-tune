@@ -86,7 +86,7 @@ jobs:
           -Dspringtune.it.requireDocker=true
       - name: Upload results and server logs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: loadtests-results
           path: |
@@ -120,7 +120,7 @@ jobs:
         run: |
           test "${{ steps.springtune.outputs.exit-code }}" = "1"
           test -s "${{ steps.springtune.outputs.sarif }}"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: springtune-reports
           path: springtune-reports/
@@ -205,7 +205,7 @@ jobs:
             ST-TOMCAT-001=src/main/resources/application.yml:15 \
             ST-HTTP-001=src/main/java/com/example/orders/InventoryClient.java:10 \
             ST-TX-001=src/main/resources/application.yml:1
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: demo-reports
@@ -264,7 +264,7 @@ jobs:
             ST-TOMCAT-001=src/main/resources/application.yml:15 \
             ST-HTTP-001=src/main/java/com/example/orders/InventoryClient.java:10 \
             ST-TX-001=src/main/resources/application.yml:1
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: stamped-reports
@@ -340,7 +340,7 @@ jobs:
       - name: Run the published Action on the demo (must fail with exit code 1)
         id: published
         continue-on-error: true
-        uses: pvgiang/spring-tune@v0.4.1   # sweep: current
+        uses: pvgiang/spring-tune@v0.4.2   # sweep: current
         # version: passed as the README does: tags before v0.4.3 default to the previous release's CLI.
         with:
           version: "0.4.1"   # sweep: current

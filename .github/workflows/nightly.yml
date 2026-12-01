@@ -32,7 +32,7 @@ jobs:
           -Dspringtune.it.requireDocker=true
       - name: Upload results and server logs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: nightly-loadtests-pass-${{ matrix.pass }}
           path: |
@@ -73,7 +73,7 @@ jobs:
           test "$failures" -eq 0
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: nightly-hikari-apply-reports
           path: springtune-spring-boot-autoconfigure/target/nightly-reports/
