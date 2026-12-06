@@ -1,5 +1,5 @@
 === 1 broken: springtune check .
-SpringTune 0.4.1: 1 module(s), 5 finding(s) (0 error, 4 warning, 1 info), 0 suppressed
+SpringTune 0.4.2: 1 module(s), 5 finding(s) (0 error, 4 warning, 1 info), 0 suppressed
 
 WARNING ST-HTTP-001  src/main/java/com/example/orders/InventoryClient.java:10:39
         new RestTemplate() uses SimpleClientHttpRequestFactory with no connect or read timeout (infinite).
@@ -34,7 +34,7 @@ FAILED: 4 finding(s) at or above WARNING. Fix them or suppress with a reason in 
 === exit code: 1
 
 === 2 fixed: springtune check .
-SpringTune 0.4.1: 1 module(s), 1 finding(s) (0 error, 0 warning, 1 info), 0 suppressed
+SpringTune 0.4.2: 1 module(s), 1 finding(s) (0 error, 0 warning, 1 info), 0 suppressed
 
 INFO    ST-TX-001  src/main/resources/application.yml:1
         No transaction or query timeout is configured: a slow query holds its pooled connection for as long as the database lets it run.
@@ -47,7 +47,7 @@ Not evaluated (2):
 === exit code: 0
 
 === 3 suppressed: springtune check .
-SpringTune 0.4.1: 1 module(s), 4 finding(s) (0 error, 3 warning, 1 info), 1 suppressed
+SpringTune 0.4.2: 1 module(s), 4 finding(s) (0 error, 3 warning, 1 info), 1 suppressed
 
 WARNING ST-HTTP-001  src/main/java/com/example/orders/InventoryClient.java:10:39
         new RestTemplate() uses SimpleClientHttpRequestFactory with no connect or read timeout (infinite).
@@ -80,14 +80,14 @@ FAILED: 3 finding(s) at or above WARNING. Fix them or suppress with a reason in 
 === exit code: 1
 
 === 4 not evaluated: springtune check .
-SpringTune 0.4.1: 1 module(s), 0 finding(s) (0 error, 0 warning, 0 info), 0 suppressed
+SpringTune 0.4.2: 1 module(s), 0 finding(s) (0 error, 0 warning, 0 info), 0 suppressed
 
 Not evaluated (1):
   - [.] Local config is incomplete: spring.config.import loads remote configuration (configserver:http://config:8888); rules that report missing properties were not evaluated for this module
 === exit code: 0
 
 === 5 budget: springtune check . --fail-on ERROR
-SpringTune 0.4.1: 1 module(s), 6 finding(s) (1 error, 4 warning, 1 info), 0 suppressed
+SpringTune 0.4.2: 1 module(s), 6 finding(s) (1 error, 4 warning, 1 info), 0 suppressed
 
 WARNING ST-HTTP-001  src/main/java/com/example/orders/InventoryClient.java:10:39
         new RestTemplate() uses SimpleClientHttpRequestFactory with no connect or read timeout (infinite).

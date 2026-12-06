@@ -26,8 +26,8 @@
 # scripts/release/test-sweep.sh.
 set -euo pipefail
 
-# Releases whose install strings are stale. 0.4.1 is current.
-STALE_VERSIONS=(0.1.0 0.3.0 0.4.0)
+# Releases whose install strings are stale. 0.4.2 is current.
+STALE_VERSIONS=(0.1.0 0.3.0 0.4.0 0.4.1)
 
 # Extended regular expressions; {V} is the version with its dots escaped. A template that ends with {V} also
 # requires that no digit follows (0.4.1 does not flag 0.4.10); one that starts with {V}, that no digit or dot

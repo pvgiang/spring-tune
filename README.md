@@ -24,8 +24,8 @@ There is no telemetry.
 | See findings as annotations on the pull request lines | GitHub Action | GitHub Actions | [4. GitHub Action](#4-github-action) |
 | Get explained pool and executor advice from a running app | Spring Boot starter | Spring Boot 3.5 or 4.1 (tested) | [5. Spring Boot starter](#5-spring-boot-starter) |
 
-All snippets use **SpringTune 0.4.1**, groupId `io.github.winkytek.springtune`
-([release notes](docs/releases/v0.4.1.md)). The CLI, Maven plugin and Gradle plugin run the same 13
+All snippets use **SpringTune 0.4.2**, groupId `io.github.winkytek.springtune`
+([release notes](docs/releases/v0.4.2.md)). The CLI, Maven plugin and Gradle plugin run the same 13
 [rules](docs/rules/README.md). They give the same findings, except on the Gradle builds described in
 [Supported project structures](#supported-project-structures).
 
@@ -50,8 +50,9 @@ The check reads the repository's files; it does not run your build. **A module**
 Details: [how configuration is resolved](docs/check.md#how-configuration-is-resolved) and
 [known limitations](docs/check.md#known-limitations).
 
-Every output in this README is real and was captured with 0.4.1 on
-[`examples/broken-config-ci`](examples/broken-config-ci), a small service with four deliberate mistakes. Long
+Every output in this README is real. The check and build-plugin outputs were captured with 0.4.2 on
+[`examples/broken-config-ci`](examples/broken-config-ci), a small service with four deliberate mistakes; the
+`/actuator/tuning` outputs with 0.4.1, whose recommendations 0.4.2 leaves unchanged. Long
 outputs are marked *trimmed*. The raw captures and the scripts that produce them are in
 [`docs/readme-runs/`](docs/readme-runs/) and [`scripts/readme/`](scripts/readme/).
 
@@ -65,24 +66,24 @@ One jar, any build tool, any repository.
 
 <!-- snippet:cli -->
 ```bash
-base=https://repo.maven.apache.org/maven2/io/github/winkytek/springtune/springtune-check-cli/0.4.1
-curl -fsSLO $base/springtune-check-cli-0.4.1-all.jar
-echo "$(curl -fsSL $base/springtune-check-cli-0.4.1-all.jar.sha256)  springtune-check-cli-0.4.1-all.jar" \
+base=https://repo.maven.apache.org/maven2/io/github/winkytek/springtune/springtune-check-cli/0.4.2
+curl -fsSLO $base/springtune-check-cli-0.4.2-all.jar
+echo "$(curl -fsSL $base/springtune-check-cli-0.4.2-all.jar.sha256)  springtune-check-cli-0.4.2-all.jar" \
   | sha256sum -c -                                   # macOS: shasum -a 256 -c -
-java -jar springtune-check-cli-0.4.1-all.jar check path/to/repo --profile prod
+java -jar springtune-check-cli-0.4.2-all.jar check path/to/repo --profile prod
 # exit 0 = clean, 1 = findings at/above --fail-on (default ERROR), 2 = usage/config error
 ```
 
-The same CLI is attached to the [v0.4.1 GitHub release](https://github.com/pvgiang/spring-tune/releases/tag/v0.4.1)
-as `springtune-cli-0.4.1.jar`, with its SHA-256 in the release's `SHA256SUMS`. The outputs below were captured with
+The same CLI is attached to the [v0.4.2 GitHub release](https://github.com/pvgiang/spring-tune/releases/tag/v0.4.2)
+as `springtune-cli-0.4.2.jar`, with its SHA-256 in the release's `SHA256SUMS`. The outputs below were captured with
 that jar.
 
 **Step 2: read the result.** Each finding gives the rule, the file and line, what is wrong, the fix, and a link to
 the rule's page. On the demo service:
 
 ```console
-$ java -jar springtune-cli-0.4.1.jar check .
-SpringTune 0.4.1: 1 module(s), 5 finding(s) (0 error, 4 warning, 1 info), 0 suppressed
+$ java -jar springtune-cli-0.4.2.jar check .
+SpringTune 0.4.2: 1 module(s), 5 finding(s) (0 error, 4 warning, 1 info), 0 suppressed
 
 WARNING ST-HTTP-001  src/main/java/com/example/orders/InventoryClient.java:10:39
         new RestTemplate() uses SimpleClientHttpRequestFactory with no connect or read timeout (infinite).
@@ -137,7 +138,7 @@ The demo's `springtune.yml` sets `failOn: WARNING`, so the four warnings fail th
 | `--module DIR` | Check only this module (repeatable); by default every Spring Boot module under the root |
 | `--config FILE` | A `springtune.yml` elsewhere than the project root |
 
-`java -jar springtune-check-cli-0.4.1-all.jar rules` lists the 13 rules.
+`java -jar springtune-check-cli-0.4.2-all.jar rules` lists the 13 rules.
 
 **Step 4: tune it with `springtune.yml`** at the project root (optional; [reference](docs/configuration.md)). The
 same file drives the Maven and Gradle plugins:
@@ -167,8 +168,8 @@ What each of those changes looks like, on the same demo:
 <details><summary><b>After the four fixes</b> (exit 0)</summary>
 
 ```console
-$ java -jar springtune-cli-0.4.1.jar check .
-SpringTune 0.4.1: 1 module(s), 1 finding(s) (0 error, 0 warning, 1 info), 0 suppressed
+$ java -jar springtune-cli-0.4.2.jar check .
+SpringTune 0.4.2: 1 module(s), 1 finding(s) (0 error, 0 warning, 1 info), 0 suppressed
 
 INFO    ST-TX-001  src/main/resources/application.yml:1
         No transaction or query timeout is configured: a slow query holds its pooled connection for as long as the database lets it run.
@@ -186,8 +187,8 @@ $ echo $?
 <details><summary><b>A finding accepted</b> (suppressed, with its reason)</summary>
 
 ```console
-$ java -jar springtune-cli-0.4.1.jar check .
-SpringTune 0.4.1: 1 module(s), 4 finding(s) (0 error, 3 warning, 1 info), 1 suppressed
+$ java -jar springtune-cli-0.4.2.jar check .
+SpringTune 0.4.2: 1 module(s), 4 finding(s) (0 error, 3 warning, 1 info), 1 suppressed
 
 WARNING ST-HTTP-001  src/main/java/com/example/orders/InventoryClient.java:10:39
         new RestTemplate() uses SimpleClientHttpRequestFactory with no connect or read timeout (infinite).
@@ -234,8 +235,8 @@ spring:
 ```
 
 ```console
-$ java -jar springtune-cli-0.4.1.jar check .
-SpringTune 0.4.1: 1 module(s), 0 finding(s) (0 error, 0 warning, 0 info), 0 suppressed
+$ java -jar springtune-cli-0.4.2.jar check .
+SpringTune 0.4.2: 1 module(s), 0 finding(s) (0 error, 0 warning, 0 info), 0 suppressed
 
 Not evaluated (1):
   - [.] Local config is incomplete: spring.config.import loads remote configuration (configserver:http://config:8888); rules that report missing properties were not evaluated for this module
@@ -247,8 +248,8 @@ $ echo $?
 <details><summary><b>Database limit declared</b> (the connection budget)</summary>
 
 ```console
-$ java -jar springtune-cli-0.4.1.jar check . --fail-on ERROR
-SpringTune 0.4.1: 1 module(s), 6 finding(s) (1 error, 4 warning, 1 info), 0 suppressed
+$ java -jar springtune-cli-0.4.2.jar check . --fail-on ERROR
+SpringTune 0.4.2: 1 module(s), 6 finding(s) (1 error, 4 warning, 1 info), 0 suppressed
 
 WARNING ST-HTTP-001  src/main/java/com/example/orders/InventoryClient.java:10:39
         new RestTemplate() uses SimpleClientHttpRequestFactory with no connect or read timeout (infinite).
@@ -301,7 +302,7 @@ repository is needed:
 <plugin>
   <groupId>io.github.winkytek.springtune</groupId>
   <artifactId>springtune-maven-plugin</artifactId>
-  <version>0.4.1</version>
+  <version>0.4.2</version>
   <executions><execution><goals><goal>check</goal></goals></execution></executions>
 </plugin>
 ```
@@ -317,8 +318,8 @@ removed, the project path shortened to `<project>`):
 
 ```console
 $ mvn -B verify
-[INFO] --- springtune:0.4.1:check (default) @ orders-service ---
-[INFO] SpringTune 0.4.1: 5 finding(s), 0 suppressed
+[INFO] --- springtune:0.4.2:check (default) @ orders-service ---
+[INFO] SpringTune 0.4.2: 5 finding(s), 0 suppressed
 [WARNING] ST-HTTP-001 src/main/java/com/example/orders/InventoryClient.java:10:39: new RestTemplate() uses SimpleClientHttpRequestFactory with no connect or read timeout (infinite). Fix: Build it with RestTemplateBuilder.connectTimeout(...).readTimeout(...), or pass a request factory with timeouts set.
 [WARNING] ST-HIKARI-002 src/main/resources/application.yml:1: leakDetectionThreshold is not set (HikariCP default 0 = disabled). Fix: Set spring.datasource.hikari.leak-detection-threshold slightly above your longest legitimate connection hold time, e.g. 30000-60000 ms. HikariCP then logs the borrowing stack trace.
 [INFO] ST-TX-001 src/main/resources/application.yml:1: No transaction or query timeout is configured: a slow query holds its pooled connection for as long as the database lets it run. Fix: Set spring.transaction.default-timeout (e.g. 30s) and/or a JDBC query timeout (spring.jdbc.template.query-timeout, or jakarta.persistence.query.timeout for JPA).
@@ -330,7 +331,7 @@ $ mvn -B verify
 [INFO] Report: <project>/target/springtune/springtune-report.sarif
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD FAILURE
-[ERROR] Failed to execute goal io.github.winkytek.springtune:springtune-maven-plugin:0.4.1:check (default) on project orders-service: SpringTune: 4 finding(s) at or above WARNING. Fix them or suppress them with a reason in springtune.yml (or set -Dspringtune.failOn=NONE). -> [Help 1]
+[ERROR] Failed to execute goal io.github.winkytek.springtune:springtune-maven-plugin:0.4.2:check (default) on project orders-service: SpringTune: 4 finding(s) at or above WARNING. Fix them or suppress them with a reason in springtune.yml (or set -Dspringtune.failOn=NONE). -> [Help 1]
 ```
 
 The plugin also writes `target/springtune/springtune-report.md` (paste it into a pull request) and
@@ -356,7 +357,7 @@ The plugin also writes `target/springtune/springtune-report.md` (paste it into a
 <!-- snippet:gradle-plugin -->
 ```kotlin
 plugins {
-    id("io.github.winkytek.springtune") version "0.4.1"   // ./gradlew check now runs springtuneCheck
+    id("io.github.winkytek.springtune") version "0.4.2"   // ./gradlew check now runs springtuneCheck
 }
 springtune { profiles.set(listOf("prod")) }            // optional; see docs/check.md#gradle-plugin
 ```
@@ -379,7 +380,7 @@ version catalogs or convention plugins count:
 ```console
 $ ./gradlew check
 > Task :springtuneCheck
-SpringTune 0.4.1: 5 finding(s), 0 suppressed
+SpringTune 0.4.2: 5 finding(s), 0 suppressed
 WARNING ST-HTTP-001 src/main/java/com/example/orders/InventoryClient.java:10:39: new RestTemplate() uses SimpleClientHttpRequestFactory with no connect or read timeout (infinite). Fix: Build it with RestTemplateBuilder.connectTimeout(...).readTimeout(...), or pass a request factory with timeouts set.
 WARNING ST-HIKARI-002 src/main/resources/application.yml:1: leakDetectionThreshold is not set (HikariCP default 0 = disabled). Fix: Set spring.datasource.hikari.leak-detection-threshold slightly above your longest legitimate connection hold time, e.g. 30000-60000 ms. HikariCP then logs the borrowing stack trace.
 INFO ST-TX-001 src/main/resources/application.yml:1: No transaction or query timeout is configured: a slow query holds its pooled connection for as long as the database lets it run. Fix: Set spring.transaction.default-timeout (e.g. 30s) and/or a JDBC query timeout (spring.jdbc.template.query-timeout, or jakarta.persistence.query.timeout for JPA).
@@ -422,10 +423,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pvgiang/spring-tune@v0.4.1
+      - uses: pvgiang/spring-tune@v0.4.2
         id: springtune
         with:
-          version: "0.4.1"       # pass it: the v0.4.1 tag defaults to CLI 0.4.0 (docs/releases/v0.4.1.md)
+          version: "0.4.2"       # pass it: the v0.4.2 tag defaults to CLI 0.4.1 (docs/releases/v0.4.2.md)
           profile: prod          # optional
       - uses: github/codeql-action/upload-sarif@v3
         if: always()
@@ -462,11 +463,11 @@ what it would change and why. It **changes nothing** (the default mode is `advis
 <dependency>
   <groupId>io.github.winkytek.springtune</groupId>
   <artifactId>springtune-spring-boot-starter</artifactId>
-  <version>0.4.1</version>
+  <version>0.4.2</version>
 </dependency>
 ```
 
-Gradle: `implementation("io.github.winkytek.springtune:springtune-spring-boot-starter:0.4.1")`
+Gradle: `implementation("io.github.winkytek.springtune:springtune-spring-boot-starter:0.4.2")`
 
 **Step 2: expose the endpoint** in `application.yml`. The budget is optional but recommended: it caps any "raise
 the pool" advice so that all replicas together stay within the database's connection limit.
@@ -718,7 +719,7 @@ positive becomes a regression test.
 - [Load tests: apply mode against a real PostgreSQL](docs/loadtests.md) · [Overhead benchmarks (JMH)](docs/benchmarks.md)
 
 **Project**
-- [Release notes](docs/releases/) · [Roadmap (current release: 0.4.1)](docs/roadmap.md) · [Architecture](docs/architecture.md)
+- [Release notes](docs/releases/) · [Roadmap (current release: 0.4.2)](docs/roadmap.md) · [Architecture](docs/architecture.md)
 - [Adoption gates: what we measure and how (no telemetry)](docs/adoption/gates.md) · [Releasing](docs/releasing.md)
 - Delivery briefs: [1](docs/delivery/iteration-1-brief.md), [2](docs/delivery/iteration-2-brief.md), [3](docs/delivery/iteration-3-brief.md), [4](docs/delivery/iteration-4-brief.md), [5](docs/delivery/iteration-5-brief.md), [6](docs/delivery/iteration-6-brief.md) · [Business & implementation plan](docs/business-and-implementation-plan.md)
 - [Contributing](CONTRIBUTING.md) (build, tests, adding a rule, DCO sign-off) · [Security policy](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)

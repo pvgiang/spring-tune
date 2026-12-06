@@ -17,15 +17,12 @@ the starter in staging and tell us what it recommended, including when it was wr
 <dependency>
   <groupId>io.github.winkytek.springtune</groupId>
   <artifactId>springtune-spring-boot-starter</artifactId>
-  <version>0.4.1</version>
+  <version>0.4.2</version>
 </dependency>
 ```
 
-0.4.1 is on Maven Central today. The `evaluations` status list and `GET /actuator/tuning/report` described below
-need **0.4.2**: it is released on GitHub (its release carries a Maven repository zip), and its Maven Central
-publication is pending; use it from Central once
-`https://repo1.maven.org/maven2/io/github/winkytek/springtune/springtune-spring-boot-starter/0.4.2/` answers. On 0.4.1
-the feedback form accepts the plain `GET /actuator/tuning` output (see *How to report*).
+The `evaluations` status list and `GET /actuator/tuning/report` described below need **0.4.2**, which is on Maven
+Central. On 0.4.1 the feedback form accepts the plain `GET /actuator/tuning` output (see *How to report*).
 
 ```yaml
 management:

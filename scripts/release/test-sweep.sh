@@ -43,7 +43,7 @@ OLD_STALE=(
   'springtune-limiter:0.4.0'
 )
 old_hits() {  # old_hits TREE: file:line for every line the old list flags
-  (cd "$1" && mapfile -t fs < <(bash scripts/check-install-strings.sh --list-files .) \
+  (cd "$1" && fs=() && while IFS= read -r l; do fs+=("$l"); done < <(bash scripts/check-install-strings.sh --list-files .) \
     && for p in "${OLD_STALE[@]}"; do grep -nF -- "$p" "${fs[@]}" || true; done | cut -d: -f1,2 | sort -u)
 }
 new_hits() {  # new_hits TREE: file:line for every line the templated guard flags
@@ -171,6 +171,8 @@ mkdir -p "$WORK/bin"
 printf '#!/usr/bin/env bash\nprintf "%%s" "$FAKE_CODE"\n[ "$FAKE_CODE" != 000 ]\n' > "$WORK/bin/curl"
 chmod +x "$WORK/bin/curl"
 copy_tree "$WORK/real"
+# The refusal under test needs a tree without the 0.4.2 build-plugin capture (this repository has it since the sweep).
+rm -f "$WORK/real/docs/readme-runs/build-plugins-0.4.2.txt"
 before="$(tree_sum "$WORK/real")"
 refuse() {  # refuse CODE EXPECTED_MESSAGE
   local rc=0

@@ -147,11 +147,11 @@ with the same fix. To make INFO findings fail your own build, run the check with
 in `springtune.yml`):
 
 ```bash
-java -jar springtune-check-cli-0.4.1-all.jar check . --fail-on INFO
+java -jar springtune-check-cli-0.4.2-all.jar check . --fail-on INFO
 ```
 
 The jar, its checksum, and the Maven, Gradle and GitHub Action setups are in the
-[launch post](../launch/launch-post.md#try-it-on-your-repository-041).
+[launch post](../launch/launch-post.md#try-it-on-your-repository-042).
 
 ## Related rules
 

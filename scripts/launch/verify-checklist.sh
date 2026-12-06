@@ -155,7 +155,7 @@ else result FAIL L12 "a label or issue form is missing (see docs/adoption/gates.
 snap="$(gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/snapshots.jsonl?ref=gates-data" 2>/dev/null | tail -n 1)"
 if [ -z "$snap" ]; then result NO-CHECK L13 "gates-data snapshot: could not read, re-run"
 else
-  at="$(jq -r .collected_at <<<"$snap")"; tr="$(jq -r .traffic.available <<<"$snap")"; st="$(jq -r .stargazers.available <<<"$snap")"
+  at="$(jq -r .collected_at <<<"$snap")"; tr="$(jq -r .traffic.available <<<"$snap")"; st="$(jq -r '"\(.stargazers.available), identities=\(.stargazers.identities // "n/a")"' <<<"$snap")"
   # Stars keep their starred_at and can be recounted any day, so only traffic blocks; stargazers is shown.
   if [ "$tr" = true ]; then result PASS L13 "latest gates snapshot ($at): traffic collected (stargazers.available=$st)"
   else result FAIL L13 "latest gates snapshot ($at): traffic.available=$tr: renew GATES_TOKEN and run Gates collector (brief H4, H6)"; fi
