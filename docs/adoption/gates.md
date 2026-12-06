@@ -270,17 +270,24 @@ token loses traffic silently except for the `available: false` line.
 
 Every section that worked carries `"available": true`; a section that fails is written as
 `{"available": false, "reason": "..."}` and the rest of the snapshot is kept. The top-level `auth` object names the
-token each section was read with, for example `{"repository": "github.token", "stargazers": "github.token",
+token each section was read with, for example `{"repository": "github.token", "stargazers": "public endpoints (list refused)",
 "issues": "github.token", "releases": "github.token", "action_users": "GATES_TOKEN", "traffic": "GATES_TOKEN"}`.
 
 **Why not the PAT for everything.** Until iteration 7 the workflow set `GH_TOKEN` to `GATES_TOKEN` whenever it
 existed, so the fine-grained PAT read every section, and GitHub refused it on `stargazers` (HTTP 403 in the
-2026-11-13 snapshot). Now `GH_TOKEN` is always `github.token`, and `collect.sh` hands `GATES_TOKEN` to the traffic
-and code search calls only. A local run with the session's `gh` login on 2026-11-15 (no `GATES_TOKEN`) gave
-`stargazers.available == true` (count 2), `own_ci_runs_since` for all five releases, and passed
-`validate-snapshot.sh`. The profile lookups (`users/<login>`) were refused by this sandbox's proxy, which the
-snapshot records as `profile_lookups_failed: 2`; on GitHub's runners they are ordinary public reads. The real run is
-human step H4 of the [iteration-7 brief](../delivery/iteration-7-brief.md).
+2026-11-13 snapshot). Iteration 7 moved every section to `github.token`, which did **not** fix stargazers: the
+2026-11-23 snapshot still says `"Resource not accessible by integration (HTTP 403)"`. The cause is a GitHub change:
+since July 2026 the stargazer list (`GET /repos/{owner}/{repo}/stargazers`) is shown only to repository admins and
+collaborators ([REST docs, *Starring*](https://docs.github.com/en/rest/activity/starring)); anonymous requests get
+401. A workflow's `github.token` is neither, and a local run with the owner's `gh` login works.
+
+So `collect.sh` now tries the list on the gh credentials, then on `GATES_TOKEN`. When both are refused it records
+the public `stargazers/count` and the weekly `stargazers/history` instead, with `"identities": false` and the
+refusals in `identities_reason`. The star count and its timing are then always collected, while `with_company`
+stays `null` (**not collected**, never 0). `auth.stargazers` names what answered: the gh credentials,
+`GATES_TOKEN`, or `public endpoints (list refused)`. To count stars with a company (gate 1), run `collect.sh`
+locally with the owner's `gh` login. Whether `GATES_TOKEN` can read the list depends on its permissions, and that
+is untested: the next workflow run's `auth.stargazers` answers it.
 
 Run it locally (uses your `gh` login; traffic needs a token with admin rights on the repository):
 

@@ -2,7 +2,7 @@
 Launch post (posting is a human step). Every number below is traced in docs/launch/claims.md.
 Before posting: docs/launch/checklist.md; scripts/launch/verify-checklist.sh runs every agent-checkable item.
 Links are absolute so the text can be pasted elsewhere; the repository is public, so they resolve anonymously.
-Install lines are 0.4.1, the version Maven Central serves.
+Install lines are 0.4.2, the version Maven Central serves.
 -->
 
 # We scanned 20 popular Spring Boot projects for the config behind a common outage
@@ -58,7 +58,7 @@ The numbers above come from a run at pinned commits from 2026-11-03, re-run with
 longer [case study](https://github.com/pvgiang/spring-tune/blob/main/docs/case-study/what-we-found-in-20-spring-boot-projects.md)
 with the code and the fixes.
 
-## Try it on your repository (0.4.1)
+## Try it on your repository (0.4.2)
 
 It is static only: nothing is built or executed, and nothing leaves the machine. The default threshold is ERROR,
 and the ERROR rules need your database limits, so these snippets use `WARNING` to turn the findings above into a
@@ -78,10 +78,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pvgiang/spring-tune@v0.4.1
+      - uses: pvgiang/spring-tune@v0.4.2
         id: springtune
         with:
-          version: "0.4.1"         # pass it: the v0.4.1 tag defaults to CLI 0.4.0
+          version: "0.4.2"         # pass it: the v0.4.2 tag defaults to CLI 0.4.1
           fail-on: WARNING
       - uses: github/codeql-action/upload-sarif@v3
         if: always()
@@ -95,7 +95,7 @@ jobs:
 <plugin>
   <groupId>io.github.winkytek.springtune</groupId>
   <artifactId>springtune-maven-plugin</artifactId>
-  <version>0.4.1</version>
+  <version>0.4.2</version>
   <executions><execution><goals><goal>check</goal></goals></execution></executions>
 </plugin>
 ```
@@ -104,7 +104,7 @@ jobs:
 
 ```kotlin
 plugins {
-    id("io.github.winkytek.springtune") version "0.4.1"
+    id("io.github.winkytek.springtune") version "0.4.2"
 }
 repositories { mavenCentral() }
 springtune { failOn.set("WARNING") }
@@ -113,9 +113,9 @@ springtune { failOn.set("WARNING") }
 **CLI** (Java 17+), from Maven Central, checksum first:
 
 ```bash
-curl -fsSLO https://repo1.maven.org/maven2/io/github/winkytek/springtune/springtune-check-cli/0.4.1/springtune-check-cli-0.4.1-all.jar
-echo "3f3726f752ae7605ee0687ac9a1f2158585928bc593cb90b95d45e4b140b599e  springtune-check-cli-0.4.1-all.jar" | sha256sum -c -
-java -jar springtune-check-cli-0.4.1-all.jar check . --fail-on WARNING
+curl -fsSLO https://repo1.maven.org/maven2/io/github/winkytek/springtune/springtune-check-cli/0.4.2/springtune-check-cli-0.4.2-all.jar
+echo "6cc0ce3ac9aeff16368ca06bb1aee86bb40426df189214281673be1d7759f119  springtune-check-cli-0.4.2-all.jar" | sha256sum -c -
+java -jar springtune-check-cli-0.4.2-all.jar check . --fail-on WARNING
 ```
 
 Want to see it fail before touching your own repository? The
@@ -129,9 +129,9 @@ report).
 
 - **It is a CI check plus read-only advice.** That is what this post is about. There is also a runtime starter
   that exposes `/actuator/tuning` with live pool and executor values and explained recommendations; it is
-  read-only by default. SpringTune 0.4.2, released on GitHub (on Maven Central after publication), adds a
+  read-only by default. SpringTune 0.4.2 adds a
   per-rule status to that endpoint, so an empty recommendation list no longer looks like a broken install, and a
-  report you can paste into a feedback issue. The install lines above stay on 0.4.1 until 0.4.2 is on Central.
+  report you can paste into a feedback issue.
 - **Apply mode is experimental and opt-in.** The starter can apply one reviewed pool change, verify it and revert
   it. Before writing any load test we pre-registered six bars it must meet before it stops being experimental.
   Five of six are met (among them three replicas raising at once on a real PostgreSQL without exceeding the

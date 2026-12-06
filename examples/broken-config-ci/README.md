@@ -17,16 +17,16 @@ for 0.4.1, its publication is pending: use 0.4.0 in these lines and in `pom.xml`
 five findings).
 
 ```bash
-base=https://repo.maven.apache.org/maven2/io/github/winkytek/springtune/springtune-check-cli/0.4.1
-curl -fsSLO $base/springtune-check-cli-0.4.1-all.jar
-echo "$(curl -fsSL $base/springtune-check-cli-0.4.1-all.jar.sha256)  springtune-check-cli-0.4.1-all.jar" | sha256sum -c -
-java -jar springtune-check-cli-0.4.1-all.jar check .
+base=https://repo.maven.apache.org/maven2/io/github/winkytek/springtune/springtune-check-cli/0.4.2
+curl -fsSLO $base/springtune-check-cli-0.4.2-all.jar
+echo "$(curl -fsSL $base/springtune-check-cli-0.4.2-all.jar.sha256)  springtune-check-cli-0.4.2-all.jar" | sha256sum -c -
+java -jar springtune-check-cli-0.4.2-all.jar check .
 ```
 
-Output (SpringTune 0.4.1, exit code 1):
+Output (SpringTune 0.4.2, exit code 1):
 
 ```
-SpringTune 0.4.1: 1 module(s), 5 finding(s) (0 error, 4 warning, 1 info), 0 suppressed
+SpringTune 0.4.2: 1 module(s), 5 finding(s) (0 error, 4 warning, 1 info), 0 suppressed
 
 WARNING ST-HTTP-001  src/main/java/com/example/orders/InventoryClient.java:10:39
 WARNING ST-HIKARI-002  src/main/resources/application.yml:1

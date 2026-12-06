@@ -15,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pvgiang/spring-tune@v0.4.1      # downloads the released CLI, needs no build
+      - uses: pvgiang/spring-tune@v0.4.2      # downloads the released CLI, needs no build
         id: springtune
         with:
-          version: "0.4.1"                     # pass it: the v0.4.1 tag defaults to CLI 0.4.0
+          version: "0.4.2"                     # pass it: the v0.4.2 tag defaults to CLI 0.4.1
           profile: prod                        # optional
           fail-on: ERROR                       # optional (default: springtune.yml failOn, else ERROR)
       - uses: github/codeql-action/upload-sarif@v3

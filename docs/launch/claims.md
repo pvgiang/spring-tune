@@ -129,6 +129,71 @@ RealWorld 1, JHipster sample 1, PetClinic REST 1, PetClinic 1; one message (200 
 HikariCP + Tomcat 38 modules in 10 repos, not flagged: inside the ratio 4, DataSource built in code 5, config outside
 the repository 4 (the four inside the ratio as listed above); HikariCP without Tomcat detected 25.
 
+## Deep dive #5 (ST-ASYNC-001)
+
+[Deep dive #5](../deep-dives/ST-ASYNC-001-async-unbounded-queue.md), dated 2026-12-06. Corpus numbers from the raw
+JSON of the 0.4.0 re-run (`docs/corpus/results/2026-11-09-0.4.0/`), counted with the command below; per-module
+reasons from the corpus report and from files at the pinned commits (`shas.tsv`), read 2026-12-06 from
+raw.githubusercontent.com (halo from a shallow clone at its pinned commit); rule behaviour from
+[`AsyncDefaultExecutorRule.java`](../../springtune-check-engine/src/main/java/io/github/winkytek/springtune/check/rules/AsyncDefaultExecutorRule.java),
+`PropertyValue.isAbsent()`, `TomcatAndAsyncRulesTest` and `CorpusRegressionTest` at this commit (no rule changes
+since 0.4.0).
+
+| Claim (as worded in the content) | Source | CLI |
+|---|---|---|
+| 1 module in 1 repository, 0 false positives | corpus report, Precision per rule, L70 (ST-ASYNC-001: 1, 1, 0); re-run diff table, L55; raw JSON (command below) | dev build (review), 0.4.0 |
+| The fewest of any rule that reported anything (of the 199) | corpus report, Precision per rule, L60–L74 (ST-HTTP-002 has 0; every other rule more than 1) | dev build, 0.4.0 |
+| 20 modules in 6 repositories declare `@EnableAsync` (ThingsBoard 15; eladmin, halo, JHipster sample, litemall, xkcoding 1 each) | raw JSON: `modules[].technologies` contains `async`, set when `@EnableAsync` is in the module's own sources (`CheckEngine.java`); command below | 0.4.0 |
+| Flagged: `litemall-core`, Spring Boot 2.1.5, `@EnableAsync` at `AsyncConfig.java:7` | raw JSON `results/2026-11-09-0.4.0/linlinjava__litemall.json` (finding location; `springBootVersion` `2.1.5.RELEASE`) | 0.4.0 |
+| Three `@Async` methods in litemall's `NotifyService` (`notifySms`, `notifySmsTemplate`, `notifyMail`); no executor bean, no `queue-capacity` | `litemall-core/src/main/java/org/linlinjava/litemall/core/notify/NotifyService.java` L38, L53, L89 at `a1ef964a`; `AsyncConfig.java` at the same commit is empty apart from `@Configuration @EnableAsync`; no executor bean or capacity, by the finding itself | 0.4.0 |
+| Same module: an ST-ASYNC-002 finding in `TaskService`, rated low-value (one `while(true)` task) | raw JSON (ST-ASYNC-002 at `litemall-core/.../task/TaskService.java`); corpus report, Precision per rule, L71 (notes) | dev build, 0.4.0 |
+| 15 ThingsBoard modules: config file names set in code, so skipped; the first run flagged all 15, none has an `@Async` method | raw JSON `notEvaluated[]` ("Local config is incomplete: the code sets spring.config.name or spring.config.location"); corpus report, "What the first run got wrong", L94 (15, thingsboard, `enableAsyncWithoutAsyncMethodsIsSilent`) | v0 engine (first run), 0.4.0 |
+| eladmin: `AsyncConfigurer` in the library module `eladmin-common`; missed by the first run, now followed transitively | corpus report, L95 (1, `asyncMethodsAndExecutorsInLibraryModulesAreFollowedTransitively`); `eladmin-common/src/main/java/me/zhengjie/config/AsyncExecutor.java` L36 (`implements AsyncConfigurer`) at `646c58c3` | v0 engine, 0.4.0 |
+| JHipster sample: implements `AsyncConfigurer`, sets `queue-capacity: 10000` | `src/main/java/io/github/jhipster/sample/config/AsyncConfiguration.java` L22 and `src/main/resources/config/application.yml` L159 at `6b000b5d` | |
+| xkcoding `demo-async`: `queue-capacity: 100`, core and max size 16 | `demo-async/src/main/resources/application.yml` at `87a142f9` | |
+| halo: virtual threads enabled, rule skipped | `application/src/main/resources/application.yaml` L38–L40 (`spring.threads.virtual.enabled: true`) at `80b9d42c`; raw JSON (`technologies` contains `virtual-threads`) | 0.4.0 |
+| Of the 5 modules whose answer the check could know, 4 had made a choice, 1 had not | the five rows above (20 − 15 ThingsBoard) | 0.4.0 |
+| Before Boot 2.1: `SimpleAsyncTaskExecutor`, a new thread per task; the message says so (preventive fix) | corpus report, L116; test `enableAsyncBeforeBoot21DescribesSimpleAsyncTaskExecutor`; `beforeBoot21` in the rule source | dev build |
+| Spring Boot version unknown for 4 builds; the rule then uses the current wording | corpus report, "Trade-offs and open questions", L127; `beforeBoot21` ("unknown versions are treated as current") | dev build |
+| Boot defaults: 8 core threads, unbounded queue, `max-size` never takes effect | [rule page](../rules/ST-ASYNC-001.md), "What it detects"; finding message in the rule source | |
+| Fix text suggests a queue of 100 to 1000 | rule source, the finding's `fix` text | 0.4.0 |
+| Rule conditions: `@EnableAsync` in the module's own code; `@Async` in the module or in-repo libraries, transitively; any `AsyncConfigurer`/`AsyncConfigurerSupport` or `@Bean` returning an executor type silences it; any `queue-capacity` value, including an unresolved placeholder, silences it; skipped with virtual threads or incomplete local config; WARNING at the annotation; no options | rule source (`EXECUTOR_TYPES`, `declaresExecutor`, `capacity.isAbsent()`); `PropertyValue` (`ABSENT` vs `UNRESOLVED`); tests `enableAsyncWithoutExecutorIsReportedAtAnnotation`, `enableAsyncWithQueueCapacityPasses`, `enableAsyncWithAsyncConfigurerPasses`, `executorBeanWithoutQueueCapacityIsUnbounded`, `unrelatedModulesAreNotFollowed`; [rule page](../rules/ST-ASYNC-001.md) | source at this commit |
+| ST-ASYNC-002 stops at any `setQueueCapacity(...)` call, so a capacity read from a variable is judged by neither rule | `UnboundedExecutorRule.java` (`callsAny(..., "setQueueCapacity")`) | source at this commit |
+| ST-ASYNC-002: 7 in 5 repositories | corpus report, L71; re-run diff table, L56 | dev build, 0.4.0 |
+| Kotlin sources and configuration outside the repository are not read | [check.md](../check.md), "Known limitations" | |
+| Sample: `@EnableAsync` on the application class, one `@Async` method in `AuditService`, ST-ASYNC-001 asserted | `springtune-samples/broken-config` (`BrokenConfigApplication.java` L11, `AuditService.java`); `StaticCheckTest.checkFlagsTheDeliberateProblems` | source at this commit |
+
+Counting command (Python 3, repository root):
+
+```bash
+python3 -I - docs/corpus/results/2026-11-09-0.4.0 <<'PY'
+import collections, json, pathlib, sys
+a1, a2, enable, why = collections.Counter(), collections.Counter(), collections.Counter(), {}
+for f in sorted(pathlib.Path(sys.argv[1]).glob("*.json")):
+    r = json.loads(f.read_text()); fs = [x for x in r["findings"] if not x["suppressed"]]
+    for x in fs:
+        if x["ruleId"] == "ST-ASYNC-001": a1[f.stem] += 1; print("ST-ASYNC-001:", x["module"], x["location"]["path"], x["location"]["line"])
+        if x["ruleId"] == "ST-ASYNC-002": a2[f.stem] += 1
+    for m in r["modules"]:
+        if "async" not in m["technologies"]: continue
+        enable[f.stem] += 1
+        notes = " ".join(n["message"] for n in r["notEvaluated"] if n["module"] == m["path"])
+        key = "virtual threads" if "virtual-threads" in m["technologies"] else \
+              "config unknown" if "Local config is incomplete" in notes else "evaluated"
+        why[f.stem + ":" + m["path"]] = (m["springBootVersion"], key)
+print(sum(a1.values()), "ST-ASYNC-001 findings,", len(a1), "repos; ST-ASYNC-002:", sum(a2.values()), "in", len(a2), "repos")
+print("@EnableAsync:", sum(enable.values()), "modules in", len(enable), "repos;", dict(enable))
+print(collections.Counter(v[1] for v in why.values()))
+for k, v in why.items():
+    if "thingsboard" not in k: print(k, v)
+PY
+```
+
+Output on 2026-12-06: ST-ASYNC-001 in `litemall-core` at `AsyncConfig.java:7`; 1 finding, 1 repo; ST-ASYNC-002 7 in
+5 repos; `@EnableAsync` 20 modules in 6 repos (ThingsBoard 15, eladmin, halo, JHipster sample, litemall, xkcoding 1
+each); config unknown 15, virtual threads 1 (halo), evaluated 4 (eladmin-system 2.7.18, JHipster 4.1.1,
+litemall-core 2.1.5, demo-async 2.1.0).
+
 ## Illustrative arithmetic (labeled as such in the content)
 
 | Claim | Used in | Source | Note |
@@ -143,6 +208,8 @@ the repository 4 (the four inside the ratio as listed above); HikariCP without T
 | Deep dive 4 timeline (100 req/s, 40 need the database, 20 ms → 2 s; 10 / 2 = 5 served per second, 35 per second park; 190 / 35 ≈ 5.4 s to fill 200 threads; probe fails ~10 s; first timeouts at 30 s) and its fixed variant (pool 20 at 2 s = 10 per second; `connectionTimeout` 1 s; FIFO handoff, so all 40 per second wait ≈ 1 s: 40 parked; 100 − 20 − 40 = 40 threads left; with 2 s it would be 80 parked, 0 left) | deep dive 4 | composite, labeled in the text; defaults and timeout from the rows above; FIFO: HikariCP `ConcurrentBag` hands off through `new SynchronousQueue<>(true)` (fair), checked in HikariCP 6.3.3 bytecode; a 1 ms step simulation of the variant gives 59.9 threads in use (FIFO) at 1 s, 99.9 at 2 s | not a measurement |
 | `management.server.port` runs the actuator on a separate embedded server; `server.tomcat.accept-count` is Tomcat's queue when all threads are busy, connections beyond it are refused; HikariCP throws `SQLTransientConnectionException` after `connectionTimeout` | deep dive 4 | Spring Boot reference (actuator *Customizing the Management Server Port*; `server.tomcat.accept-count`), Tomcat HTTP connector docs (`acceptCount`), HikariCP README (`connectionTimeout`) | external fact |
 | HikariCP: `0` means wait forever; values below 250 ms reset to 30 s with a warning | deep dive 1 | [ST-HIKARI-001](../rules/ST-HIKARI-001.md) (0 = infinite); HikariCP `HikariConfig.setConnectionTimeout` | external fact (HikariCP source) |
+| Deep dive 5 timeline (10 orders/s; send 100 ms → 10 s; 8 threads: 80/s normally, 8 / 10 = 0.8/s slow; queue grows 10 − 0.8 = 9.2/s; ~550 at 1 min (552); ~8,300 at 15 min (8,280), a new task waits 8,280 / 0.8 ≈ 10,350 s ≈ 2.9 h; ~16,600 at 30 min (16,560), lost on restart) and its bounded variant (`queue-capacity` 500, `max-size` 32: 500 / 9.2 ≈ 54 s to fill; 32 / 10 = 3.2/s sent, 10 − 3.2 = 6.8/s rejected; at most 500 queued plus 32 running at risk on a restart) | deep dive 5 | composite, labeled in the text; 8 core threads and the unbounded queue from the [ST-ASYNC-001](../rules/ST-ASYNC-001.md) rule page | not a measurement |
+| All `@Async` methods without a qualifier share one executor; a full `ThreadPoolTaskExecutor` rejects with `TaskRejectedException` in the submitting (calling) thread; `max-size` is used only once the queue is full | deep dive 5 | Spring Framework reference (*Task Execution*, `@Async` executor qualification), `ThreadPoolTaskExecutor` Javadoc (default `AbortPolicy`, wrapped as `TaskRejectedException`), `java.util.concurrent.ThreadPoolExecutor` Javadoc (queuing rules) | external fact |
 
 ## Product facts
 
@@ -155,7 +222,9 @@ the repository 4 (the four inside the ratio as listed above); HikariCP without T
 | 0.4.1 on Maven Central (CLI jar, Maven plugin, Gradle plugin marker) | post, variants | `scripts/launch/verify-checklist.sh` items L4–L6, run 2026-11-15: HTTP 200 for `springtune-check-cli-0.4.1-all.jar`, `springtune-maven-plugin-0.4.1.pom`, `io.github.winkytek.springtune.gradle.plugin-0.4.1.pom` on repo1.maven.org | [checklist](checklist.md) L4–L6 <!-- sweep: keep --> |
 | CLI SHA-256 `3f3726f752ae7605ee0687ac9a1f2158585928bc593cb90b95d45e4b140b599e` (post's CLI snippet) | post | v0.4.1 GitHub release asset `SHA256SUMS`, line `springtune-cli-0.4.1.jar`, **and** Central's `springtune-check-cli-0.4.1-all.jar.sha256`: equal (`verify-checklist.sh` L7, 2026-11-15) | [checklist](checklist.md) L7 <!-- sweep: keep --> |
 | The repository is public; README has one path per approach (*Start here: pick one*, five numbered sections) | post, variants | `gh api repos/pvgiang/spring-tune --jq .visibility` → `public` (2026-11-15); README on `main` (`verify-checklist.sh` L2, L9) | |
-| 0.4.2 adds a per-rule status to `/actuator/tuning` and a pasteable report; released on GitHub, **not** on Maven Central (only ever worded as "on Maven Central after publication") | post | [v0.4.2 release notes](../releases/v0.4.2.md), "Runtime starter: what a first user sees"; `curl -o /dev/null -w '%{http_code}' https://repo1.maven.org/maven2/io/github/winkytek/springtune/springtune-check-cli/$v/` with `v=0.4.2` → 404 on 2026-11-15 ([checklist](checklist.md) L1) | |
+| 0.4.2 adds a per-rule status to `/actuator/tuning` and a pasteable report | post | [v0.4.2 release notes](../releases/v0.4.2.md), "Runtime starter: what a first user sees". (On 2026-11-15 it was not yet on Central: L1 got 404 for `v=0.4.2`; that wording was dropped after the sweep of 2026-12-06) | |
+| 0.4.2 on Maven Central (CLI jar, Maven plugin, Gradle plugin marker); install lines swept from 0.4.1 to 0.4.2 on 2026-12-06 | post, variants | `scripts/launch/verify-checklist.sh` L1 and L4–L6, run 2026-12-06: HTTP 200 for `springtune-check-cli-0.4.2-all.jar`, `springtune-maven-plugin-0.4.2.pom`, `io.github.winkytek.springtune.gradle.plugin-0.4.2.pom` ([run log](../adoption/launch-checklist-runs/2026-12-06.md)) | |
+| CLI SHA-256 `6cc0ce3ac9aeff16368ca06bb1aee86bb40426df189214281673be1d7759f119` (post's CLI snippet) | post | v0.4.2 GitHub release asset `SHA256SUMS`, line `springtune-cli-0.4.2.jar`, **and** Central's `springtune-check-cli-0.4.2-all.jar.sha256`: equal (`verify-checklist.sh` L7, 2026-12-06) | [checklist](checklist.md) L7 <!-- sweep: keep --> |
 | Apply mode: 5 of 6 pre-registered bars met; bar 1 (a design partner in production) not met | post, variants, template | [iteration-4 brief §2](../delivery/iteration-4-brief.md#2-pre-registered-bar-for-leaving-experimental-posre-recorded-before-any-load-test-code) | L17 (the six bars), L22, L89 ("bars 2–6 are met, bar 1 … is not"); v0.4.0 notes L51–L53 |
 | Nobody runs it in production that we know of | post, variants | iteration-4 brief L22 ("cannot be met with zero users"); [gates](../adoption/gates.md#log): 0 issues, 0 Action users, 0 design partners; the 2 stars are the maintainer's own accounts (2026-11-15) | |
 | Three replicas raising at once within budget; failing database refuses apply | post | v0.4.0 notes, "Apply mode, proven on a real PostgreSQL" | L62 (bar 2), "Failing database (bar 3)" |

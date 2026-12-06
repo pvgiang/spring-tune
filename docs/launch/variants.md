@@ -3,8 +3,8 @@
 The source of truth is [launch-post.md](launch-post.md); every number here is in it and traced in
 [claims.md](claims.md). If you edit a number here, edit it there and in claims.md too, then run
 `scripts/content/check-claims.sh`. Post only after [checklist.md](checklist.md) is signed off;
-`scripts/launch/verify-checklist.sh` runs its agent-checkable items. Install lines stay **0.4.1**, the version Maven
-Central serves; if 0.4.2 reaches Central before posting, the sweep runs first (checklist item L1).
+`scripts/launch/verify-checklist.sh` runs its agent-checkable items. Install lines are **0.4.2**, the version Maven
+Central serves (swept 2026-12-06); if a newer release reaches Central before posting, the sweep runs first (checklist item L1).
 
 Order: r/java and Show HN on different days (each needs the author answering comments for the first few hours),
 dev.to as the long-form copy, a JUG talk or newsletter after the first feedback. Record each in the launch log in
@@ -46,7 +46,7 @@ ThingsBoard, JeecgBoot, mall and others; 282 modules) and reviewed the findings 
 Raw JSON for every repo, pinned commits and the method are in the repository; the numbers were re-run with the
 released 0.4.0 CLI and came out identical.
 
-It runs as a GitHub Action (SARIF, line-level annotations), a Maven plugin, a Gradle plugin or a CLI, all 0.4.1 on
+It runs as a GitHub Action (SARIF, line-level annotations), a Maven plugin, a Gradle plugin or a CLI, all 0.4.2 on
 Maven Central under `io.github.winkytek.springtune`. Static only: nothing is built or executed.
 
 What it is not: there is a runtime starter with read-only advice, and an experimental, opt-in apply mode that
@@ -96,10 +96,10 @@ them up to 30 s; 6 HTTP clients in 5 repos have no timeouts, including the Sprin
 why it now says "not evaluated" when the config lives in a Config Server instead of guessing. Raw reports and
 pinned commits are in the repo.
 
-Try it: GitHub Action, Maven plugin, Gradle plugin or CLI, 0.4.1 on Maven Central. It is static only; nothing
+Try it: GitHub Action, Maven plugin, Gradle plugin or CLI, 0.4.2 on Maven Central. It is static only; nothing
 is built or executed and nothing is sent anywhere (there is no telemetry).
 
-  java -jar springtune-check-cli-0.4.1-all.jar check . --fail-on WARNING
+  java -jar springtune-check-cli-0.4.2-all.jar check . --fail-on WARNING
 
 Limits: 13 rules, one topic. Config outside the repository is invisible to it. There is also a runtime
 starter with read-only advice and an experimental, opt-in mode that applies one pool change and reverts it if

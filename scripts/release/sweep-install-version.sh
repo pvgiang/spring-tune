@@ -100,8 +100,9 @@ if [ "${#missing[@]}" -gt 0 ]; then
 fi
 
 # (3) Rewrites.
-mapfile -t files < <(bash "$ROOT/scripts/check-install-strings.sh" --list-files "$ROOT")
-mapfile -t templates < <(bash "$ROOT/scripts/check-install-strings.sh" --list-templates)
+# while-read instead of mapfile: macOS ships bash 3.2.
+files=(); while IFS= read -r l; do files+=("$l"); done < <(bash "$ROOT/scripts/check-install-strings.sh" --list-files "$ROOT")
+templates=(); while IFS= read -r l; do templates+=("$l"); done < <(bash "$ROOT/scripts/check-install-strings.sh" --list-templates)
 stamped=false
 [ "$(printf '%s\n%s\n' "$TO" "$STAMPED_SINCE" | sort -V | tail -1)" = "$TO" ] && stamped=true
 

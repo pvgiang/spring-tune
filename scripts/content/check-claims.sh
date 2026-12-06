@@ -13,7 +13,7 @@
 # Exit 2 on usage errors (a path that does not exist, nothing to scan).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-EXPECTED="${EXPECTED_VERSION:-0.4.1}"
+EXPECTED="${EXPECTED_VERSION:-0.4.2}"
 if [ "$#" -eq 0 ]; then set -- "$ROOT/docs/launch" "$ROOT/docs/deep-dives"; fi
 
 files=()

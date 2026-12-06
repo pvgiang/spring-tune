@@ -9,8 +9,8 @@ inputs:
     description: "Project root to analyze (report paths are relative to it; keep the repository root for SARIF)."
     default: "."
   version:
-    description: "SpringTune release to download, e.g. 0.4.1 (a release number only; anything else stops with exit code 2). The jar is verified against the release's SHA256SUMS before it runs."
-    default: "0.4.1"
+    description: "SpringTune release to download, e.g. 0.4.2 (a release number only; anything else stops with exit code 2). The jar is verified against the release's SHA256SUMS before it runs."
+    default: "0.4.2"
   profile:
     description: "Spring profile(s) to activate, comma-separated. Default: springtune.yml, else spring.profiles.active."
     default: ""

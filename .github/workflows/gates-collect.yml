@@ -39,7 +39,9 @@ jobs:
           REPO: ${{ github.repository }}
           # Every section runs on github.token (read-only here). GATES_TOKEN (fine-grained PAT, this repository,
           # Administration: read + Issues/Metadata: read) is used by collect.sh call by call for traffic and code
-          # search only: as GH_TOKEN for every section it was refused on stargazers (HTTP 403, iteration 7 row 6).
+          # search, and as a second try for the stargazer list, which GitHub shows only to admins and collaborators
+          # since July 2026 (github.token gets HTTP 403). If both are refused, the public star count and weekly
+          # history are recorded instead (stargazers.identities == false).
           GH_TOKEN: ${{ github.token }}
           GH_CREDENTIALS_LABEL: github.token
           GATES_TOKEN: ${{ secrets.GATES_TOKEN }}
@@ -53,7 +55,7 @@ jobs:
             echo '## Gates snapshot'
             echo '```json'
             jq '{collected_at, auth, stars: .repository.stars, downloads: .releases.total_downloads,
-                 stargazers: (.stargazers.count // .stargazers.reason),
+                 stargazers: (.stargazers.count // .stargazers.reason), stargazer_identities: .stargazers.identities,
                  own_ci_runs_since: ([.releases.releases[]? | {(.tag): .own_ci_runs_since}] | add),
                  action_users: .action_users.count, traffic: (.traffic.reason // "collected"),
                  unavailable: [to_entries[] | select(.value | type == "object" and .available == false) | .key]}' \
