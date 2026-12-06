@@ -2,6 +2,7 @@
 
 SpringTune has **no users yet** (zero teams, zero feedback reports). This page is for the first teams willing to run
 the starter in staging and tell us what it recommended, including when it was wrong.
+Prefer a hands-on review of your configuration instead? See the [audit offer](audit-offer.md).
 
 ## What we ask
 
