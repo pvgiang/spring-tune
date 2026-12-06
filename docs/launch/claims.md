@@ -142,7 +142,7 @@ since 0.4.0).
 | Claim (as worded in the content) | Source | CLI |
 |---|---|---|
 | 1 module in 1 repository, 0 false positives | corpus report, Precision per rule, L70 (ST-ASYNC-001: 1, 1, 0); re-run diff table, L55; raw JSON (command below) | dev build (review), 0.4.0 |
-| The fewest of any rule that reported anything (of the 199) | corpus report, Precision per rule, L60–L74 (ST-HTTP-002 has 0; every other rule more than 1) | dev build, 0.4.0 |
+| The fewest of any rule that reported anything (of the 199) | corpus report, Precision per rule, L62–L74 (ST-HTTP-002 has 0; every other rule more than 1) | dev build, 0.4.0 |
 | 20 modules in 6 repositories declare `@EnableAsync` (ThingsBoard 15; eladmin, halo, JHipster sample, litemall, xkcoding 1 each) | raw JSON: `modules[].technologies` contains `async`, set when `@EnableAsync` is in the module's own sources (`CheckEngine.java`); command below | 0.4.0 |
 | Flagged: `litemall-core`, Spring Boot 2.1.5, `@EnableAsync` at `AsyncConfig.java:7` | raw JSON `results/2026-11-09-0.4.0/linlinjava__litemall.json` (finding location; `springBootVersion` `2.1.5.RELEASE`) | 0.4.0 |
 | Three `@Async` methods in litemall's `NotifyService` (`notifySms`, `notifySmsTemplate`, `notifyMail`); no executor bean, no `queue-capacity` | `litemall-core/src/main/java/org/linlinjava/litemall/core/notify/NotifyService.java` L38, L53, L89 at `a1ef964a`; `AsyncConfig.java` at the same commit is empty apart from `@Configuration @EnableAsync`; no executor bean or capacity, by the finding itself | 0.4.0 |
