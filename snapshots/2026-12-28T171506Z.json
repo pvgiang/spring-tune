@@ -1,0 +1,407 @@
+{
+  "schema": 1,
+  "collected_at": "2026-12-28T17:15:06Z",
+  "repo": "pvgiang/spring-tune",
+  "auth": {
+    "repository": "github.token",
+    "stargazers": "github.token",
+    "issues": "github.token",
+    "releases": "github.token",
+    "action_users": "GATES_TOKEN",
+    "traffic": "GATES_TOKEN"
+  },
+  "repository": {
+    "available": true,
+    "default_branch": "main",
+    "description": "CI check that catches risky Spring Boot configuration (pool exhaustion, missing timeouts, connection-budget overruns) on the exact line, plus a starter that explains HikariCP and executor tuning at runtime. CLI, Maven, Gradle, GitHub Action.",
+    "forks": 0,
+    "full_name": "pvgiang/spring-tune",
+    "homepage": "https://github.com/pvgiang/spring-tune#start-here-pick-one",
+    "open_issues_and_prs": 6,
+    "pushed_at": "2026-12-21T16:14:03Z",
+    "stars": 2,
+    "topics": [
+      "hikari",
+      "java",
+      "misconfiguration",
+      "spring-boot"
+    ],
+    "watchers": 0
+  },
+  "stargazers": {
+    "available": false,
+    "reason": "gh: Resource not accessible by integration (HTTP 403)"
+  },
+  "issues": {
+    "available": true,
+    "total_issues": 0,
+    "by_label": {
+      "rule-request": {
+        "count": 0,
+        "from_outside": 0,
+        "issues": []
+      },
+      "false-positive": {
+        "count": 0,
+        "from_outside": 0,
+        "issues": []
+      },
+      "rec-feedback": {
+        "count": 0,
+        "from_outside": 0,
+        "issues": []
+      },
+      "paid-signal": {
+        "count": 0,
+        "from_outside": 0,
+        "issues": []
+      },
+      "outcome-applied": {
+        "count": 0,
+        "from_outside": 0,
+        "issues": []
+      },
+      "outcome-edited": {
+        "count": 0,
+        "from_outside": 0,
+        "issues": []
+      },
+      "outcome-accepted": {
+        "count": 0,
+        "from_outside": 0,
+        "issues": []
+      },
+      "outcome-rejected": {
+        "count": 0,
+        "from_outside": 0,
+        "issues": []
+      },
+      "pilot-paid": {
+        "count": 0,
+        "from_outside": 0,
+        "issues": []
+      },
+      "pilot-free": {
+        "count": 0,
+        "from_outside": 0,
+        "issues": []
+      }
+    }
+  },
+  "releases": {
+    "available": true,
+    "total_downloads": 385,
+    "releases": [
+      {
+        "assets": [
+          {
+            "download_count": 1,
+            "name": "LICENSE.txt"
+          },
+          {
+            "download_count": 38,
+            "name": "SHA256SUMS"
+          },
+          {
+            "download_count": 1,
+            "name": "springtune-0.4.2-sbom.cyclonedx.json"
+          },
+          {
+            "download_count": 34,
+            "name": "springtune-cli-0.4.2.jar"
+          },
+          {
+            "download_count": 1,
+            "name": "springtune-maven-repo-0.4.2.zip"
+          }
+        ],
+        "downloads": 75,
+        "draft": false,
+        "prerelease": false,
+        "published_at": "2026-11-15T10:39:41Z",
+        "tag": "v0.4.2",
+        "own_ci_runs_since": 94,
+        "downloads_per_own_ci_run": 0.8
+      },
+      {
+        "assets": [
+          {
+            "download_count": 0,
+            "name": "LICENSE.txt"
+          },
+          {
+            "download_count": 151,
+            "name": "SHA256SUMS"
+          },
+          {
+            "download_count": 1,
+            "name": "springtune-0.4.1-sbom.cyclonedx.json"
+          },
+          {
+            "download_count": 128,
+            "name": "springtune-cli-0.4.1.jar"
+          },
+          {
+            "download_count": 1,
+            "name": "springtune-maven-repo-0.4.1.zip"
+          }
+        ],
+        "downloads": 281,
+        "draft": false,
+        "prerelease": false,
+        "published_at": "2026-11-09T11:07:21Z",
+        "tag": "v0.4.1",
+        "own_ci_runs_since": 144,
+        "downloads_per_own_ci_run": 1.95
+      },
+      {
+        "assets": [
+          {
+            "download_count": 0,
+            "name": "LICENSE.txt"
+          },
+          {
+            "download_count": 9,
+            "name": "SHA256SUMS"
+          },
+          {
+            "download_count": 13,
+            "name": "springtune-cli-0.4.0.jar"
+          },
+          {
+            "download_count": 1,
+            "name": "springtune-maven-repo-0.4.0.zip"
+          }
+        ],
+        "downloads": 23,
+        "draft": false,
+        "prerelease": false,
+        "published_at": "2026-11-08T09:30:19Z",
+        "tag": "v0.4.0",
+        "own_ci_runs_since": 168,
+        "downloads_per_own_ci_run": 0.14
+      },
+      {
+        "assets": [
+          {
+            "download_count": 0,
+            "name": "LICENSE.txt"
+          },
+          {
+            "download_count": 1,
+            "name": "SHA256SUMS"
+          },
+          {
+            "download_count": 1,
+            "name": "springtune-cli-0.3.0.jar"
+          },
+          {
+            "download_count": 1,
+            "name": "springtune-maven-repo-0.3.0.zip"
+          }
+        ],
+        "downloads": 3,
+        "draft": false,
+        "prerelease": false,
+        "published_at": "2026-11-05T04:37:32Z",
+        "tag": "v0.3.0",
+        "own_ci_runs_since": 187,
+        "downloads_per_own_ci_run": 0.02
+      },
+      {
+        "assets": [
+          {
+            "download_count": 1,
+            "name": "SHA256SUMS"
+          },
+          {
+            "download_count": 1,
+            "name": "springtune-cli-0.1.0.jar"
+          },
+          {
+            "download_count": 1,
+            "name": "springtune-maven-repo-0.1.0.zip"
+          }
+        ],
+        "downloads": 3,
+        "draft": false,
+        "prerelease": false,
+        "published_at": "2026-11-03T15:28:03Z",
+        "tag": "v0.1.0",
+        "own_ci_runs_since": 203,
+        "downloads_per_own_ci_run": 0.01
+      }
+    ],
+    "note": "download_count includes our own CI (action-checksum, demo and published-action download the jar and SHA256SUMS): not an adoption signal"
+  },
+  "action_users": {
+    "available": true,
+    "query": "pvgiang/spring-tune@ path:.github/workflows",
+    "repositories": [],
+    "count": 0,
+    "files": [],
+    "note": "public repositories only; GitHub code search indexes default branches and may lag by days"
+  },
+  "traffic": {
+    "available": true,
+    "window_days": 14,
+    "views": {
+      "count": 1,
+      "uniques": 1,
+      "views": [
+        {
+          "timestamp": "2026-12-14T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        },
+        {
+          "timestamp": "2026-12-15T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        },
+        {
+          "timestamp": "2026-12-16T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        },
+        {
+          "timestamp": "2026-12-17T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        },
+        {
+          "timestamp": "2026-12-18T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        },
+        {
+          "timestamp": "2026-12-19T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        },
+        {
+          "timestamp": "2026-12-20T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        },
+        {
+          "timestamp": "2026-12-21T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        },
+        {
+          "timestamp": "2026-12-22T00:00:00Z",
+          "count": 1,
+          "uniques": 1
+        },
+        {
+          "timestamp": "2026-12-23T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        },
+        {
+          "timestamp": "2026-12-24T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        },
+        {
+          "timestamp": "2026-12-25T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        },
+        {
+          "timestamp": "2026-12-26T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        },
+        {
+          "timestamp": "2026-12-27T00:00:00Z",
+          "count": 0,
+          "uniques": 0
+        }
+      ]
+    },
+    "clones": {
+      "count": 122,
+      "uniques": 15,
+      "clones": [
+        {
+          "timestamp": "2026-12-14T00:00:00Z",
+          "count": 24,
+          "uniques": 2
+        },
+        {
+          "timestamp": "2026-12-15T00:00:00Z",
+          "count": 9,
+          "uniques": 3
+        },
+        {
+          "timestamp": "2026-12-16T00:00:00Z",
+          "count": 5,
+          "uniques": 2
+        },
+        {
+          "timestamp": "2026-12-17T00:00:00Z",
+          "count": 4,
+          "uniques": 1
+        },
+        {
+          "timestamp": "2026-12-18T00:00:00Z",
+          "count": 4,
+          "uniques": 1
+        },
+        {
+          "timestamp": "2026-12-19T00:00:00Z",
+          "count": 5,
+          "uniques": 2
+        },
+        {
+          "timestamp": "2026-12-20T00:00:00Z",
+          "count": 4,
+          "uniques": 1
+        },
+        {
+          "timestamp": "2026-12-21T00:00:00Z",
+          "count": 28,
+          "uniques": 3
+        },
+        {
+          "timestamp": "2026-12-22T00:00:00Z",
+          "count": 5,
+          "uniques": 2
+        },
+        {
+          "timestamp": "2026-12-23T00:00:00Z",
+          "count": 4,
+          "uniques": 1
+        },
+        {
+          "timestamp": "2026-12-24T00:00:00Z",
+          "count": 14,
+          "uniques": 4
+        },
+        {
+          "timestamp": "2026-12-25T00:00:00Z",
+          "count": 6,
+          "uniques": 3
+        },
+        {
+          "timestamp": "2026-12-26T00:00:00Z",
+          "count": 6,
+          "uniques": 3
+        },
+        {
+          "timestamp": "2026-12-27T00:00:00Z",
+          "count": 4,
+          "uniques": 1
+        }
+      ]
+    },
+    "referrers": [],
+    "paths": []
+  },
+  "not_collected": [
+    "Maven Central downloads: owner-only on central.sonatype.com, copied by hand monthly (gates.md)",
+    "Gradle Plugin Portal downloads: no public counter"
+  ]
+}
